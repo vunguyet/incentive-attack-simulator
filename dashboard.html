@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Incentive Attack Simulator</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;background:#0d1117;color:#e6edf3}
+table{border-collapse:collapse}td,th{border:1px solid #30363d;padding:.5rem .8rem}
+th{background:#161b22}</style></head><body>
+<h1>Incentive Attack Simulator</h1>
+<p>Yuma-Consensus-style local simulation, kappa=0.5.
+Baseline top-5 miner emission: [8.02, 7.85, 7.66, 6.98, 6.96] (of 100).</p>
+<table><tr><th>Scenario</th><th>Emission shift (L1)</th><th>Max miner gain</th>
+<th>Attacker emission</th><th>Anomalies detected</th></tr><tr><td>collusion</td><td>6.254</td><td>1.421</td><td>3.446</td><td>weight-copying: validators 0 and 1 have identical weights<br>weight-copying: validators 1 and 2 have identical weights</td></tr><tr><td>sybil</td><td>3.021</td><td>0.348</td><td>0.0</td><td>sybil signal: 10/30 miners have near-zero quality</td></tr><tr><td>weight_copying</td><td>64.578</td><td>32.289</td><td>35.158</td><td>weight-copying: validators 0 and 1 have identical weights<br>weight-copying: validators 1 and 2 have identical weights<br>weight-copying: validators 2 and 3 have identical weights<br>weight-copying: validators 3 and 4 have identical weights<br>weight-copying: validators 4 and 5 have identical weights<br>weight-copying: validators 5 and 6 have identical weights<br>weight-copying: validators 6 and 7 have identical weights</td></tr><tr><td>lazy_miner</td><td>0.0</td><td>0.0</td><td>7.658</td><td>none</td></tr></table>
+<h2>Hyperparameter suggestions</h2><ul><li>weight_copying: emission shift 64.578 is large — lower kappa (stricter clipping) or raise validator count/stake diversity</li><li>consider immunity period + deregistration of near-zero incentive miners to blunt Sybil sets</li><li>penalise identical weight vectors (copying) via bonds/validator trust decay</li></ul>
+</body></html>
