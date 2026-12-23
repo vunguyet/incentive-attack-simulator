@@ -29,8 +29,9 @@ low-quality miners, near-zero-quality miner sets), and hyperparameter tips.
 python3 cli.py                 # summary table (kappa=0.5, seed=7)
 python3 cli.py --kappa 0.3     # stricter clipping
 python3 cli.py --json          # machine-readable results
-python3 cli.py --dashboard dashboard.html   # static HTML dashboard
-python3 -m unittest discover -s tests -v    # 7 tests
+python3 cli.py --sweep         # kappa x attacker stake share sweep
+python3 cli.py --sweep --dashboard dashboard.html  # dashboard + sweep heatmap
+python3 -m unittest discover -s tests -v    # 12 tests
 ```
 
 Python 3.10+, standard library only. No wallet, no stake, no network,
@@ -62,17 +63,50 @@ Findings worth a subnet owner's attention:
 - **Lazy miners are invisible to weight-based detection** (0 anomalies,
   7.66 emission for zero work) — only quality re-evaluation catches them.
 
+## Parameter sweep: kappa x attacker stake share
+
+`python3 cli.py --sweep` rescales attacker-tagged validators to 10/25/40/55%
+of total stake and sweeps kappa from 0.3 to 0.8 (96 cells, same seed).
+Attacker emission for collusion:
+
+```
+kappa     10%     25%     40%     55%
+0.3      1.57    2.71  100.00  100.00
+0.4      2.10    2.89  100.00  100.00
+0.5      2.20    2.81    4.06  100.00
+0.6      2.18    2.93   42.71   58.26
+0.7      2.28    2.90   42.05   57.43
+0.8      2.25   26.62   41.55   56.61
+```
+
+Sweep findings:
+
+- **There is a cliff, not a slope.** At kappa=0.5 collusion is contained at
+  40% attacker stake (4.06 emission) and captures everything at 55%
+  (100.00). Subnet owners should monitor attacker stake share against the
+  cliff for their kappa, not average behaviour.
+- **Kappa=0.5 is the widest safe point in this model**: it is the only swept
+  kappa that keeps both collusion and Sybil at or below 4.06 emission up to
+  40% attacker stake. Lower kappa collapses honest incentive to zero
+  (4 sweep cells emit near-zero total); higher kappa lets attackers through
+  earlier (26.62 collusion emission already at 25% stake when kappa=0.8).
+- **Weight-copying ignores both knobs**: attacker emission is 35.16 in all
+  24 swept cells, because identical weight vectors make clipping and stake
+  share irrelevant. Only detection plus bond/trust penalties address it.
+- **Lazy-miner leakage is kappa-insensitive** (7.58-7.87 across the sweep),
+  confirming it needs quality re-evaluation, not hyperparameter tuning.
+
 ## Layout
 
 - `simulator.py` — consensus clipping, subnet builder, scenarios, anomaly
   detection, hyperparameter suggestions
 - `cli.py` — CLI and static HTML dashboard generator
-- `tests/test_simulator.py` — 7 unit tests, all passing
+- `tests/test_simulator.py` — 12 unit tests, all passing
 
 ## Roadmap
 
 - Coverage of bonds/validator trust and immunity-period dynamics
-- Parameter sweeps (kappa × attacker stake share) with heatmap output
+- Multi-seed sweeps with confidence intervals
 - Import real subnet weight snapshots for replay analysis
 
 AI assistance was used to build this prototype; all figures above are from
